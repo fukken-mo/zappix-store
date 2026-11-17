@@ -50,6 +50,8 @@ class AppAdapter(
         private val glow: View = itemView.findViewById(R.id.focusFrame)
         /** The icon tile: the only part of the card that is highlighted and pops forward on focus. */
         private val tile: View = itemView.findViewById(R.id.cardFrame)
+        /** Dim over the artwork of cards that are not focused. */
+        private val dim: View = itemView.findViewById(R.id.appDim)
         private val badge: TextView = itemView.findViewById(R.id.installedBadge)
         private val density = itemView.resources.displayMetrics.density
         private var item: AppItem? = null
@@ -114,6 +116,7 @@ class AppAdapter(
             itemView.translationZ = if (focused) 8f * density else 0f
             tile.animate().cancel()
             glow.animate().cancel()
+            dim.animate().cancel()
             // The title stays outside the highlight; it only brightens via its colour selector.
             if (animate) {
                 tile.animate()
@@ -121,8 +124,9 @@ class AppAdapter(
                     .scaleY(scale)
                     .translationY(lift)
                     .setInterpolator(FOCUS_INTERPOLATOR)
-                    .setDuration(if (focused) 140L else 110L)
+                    .setDuration(if (focused) 160L else 120L)
                     .start()
+                dim.animate().alpha(if (focused) 0f else 1f).setDuration(120L).start()
                 if (focused) {
                     glow.visibility = View.VISIBLE
                     glow.animate().alpha(1f).setDuration(120L).start()
@@ -135,6 +139,7 @@ class AppAdapter(
                 tile.scaleX = scale
                 tile.scaleY = scale
                 tile.translationY = lift
+                dim.alpha = if (focused) 0f else 1f
                 glow.alpha = if (focused) 1f else 0f
                 glow.visibility = if (focused) View.VISIBLE else View.INVISIBLE
             }
@@ -149,10 +154,10 @@ class AppAdapter(
     }
 
     companion object {
-        /** Icon-tile focus scale. Kept at or below 1.03 so a focused tile never reaches the row edges. */
-        const val FOCUS_SCALE = 1.03f
+        /** Icon-tile focus scale. The row padding and card gap are sized for this plus the halo. */
+        const val FOCUS_SCALE = 1.08f
         /** Upward lift of a focused icon tile, in dp. */
-        const val FOCUS_LIFT_DP = 2f
+        const val FOCUS_LIFT_DP = 4f
         private const val PAYLOAD_STATE = "state"
         private val FOCUS_INTERPOLATOR = DecelerateInterpolator(1.6f)
     }

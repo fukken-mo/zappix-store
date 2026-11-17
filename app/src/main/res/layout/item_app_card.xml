@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   App card = raised icon tile + title below it.
-  Only the icon tile (cardFrame) carries the glass surface, glow, focus ring and depth, and only the
-  tile pops forward on focus (x1.03, 2dp lift, see AppAdapter). The title and price line sit
-  underneath on the page background and only brighten on focus.
-  Height: 188 tile (184 face + 4 baked depth) + 10 + title + 3 + subtitle = 240dp.
+  Only the icon tile (cardFrame) carries the surface, white focus ring and cyan halo, and only the
+  tile pops forward on focus (x1.08, 4dp lift, see AppAdapter). The halo is drawn 10dp outside the
+  tile; the row's padding and card gap leave room for it. Unfocused artwork is slightly dimmed.
+  The title and price line sit underneath on the page background and only brighten on focus.
+  Height: 188 tile (184 face + 4 baked depth) + 16 + title + 3 + subtitle = 248dp.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="@dimen/zx_card_width"
@@ -23,6 +24,8 @@
         android:layout_width="@dimen/zx_tile_size"
         android:layout_height="@dimen/zx_tile_height"
         android:background="@drawable/bg_card_surface"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:duplicateParentState="true"
         android:outlineProvider="none">
 
@@ -45,6 +48,15 @@
             android:layout_marginTop="@dimen/zx_card_pad"
             android:background="@drawable/bg_card_art_sheen" />
 
+        <!-- Dim over artwork while the card is not focused; faded out by AppAdapter on focus. -->
+        <View
+            android:id="@+id/appDim"
+            android:layout_width="@dimen/zx_card_art"
+            android:layout_height="@dimen/zx_card_art"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="@dimen/zx_card_pad"
+            android:background="@drawable/bg_card_dim" />
+
         <TextView
             android:id="@+id/installedBadge"
             style="@style/ZappixBadge"
@@ -56,11 +68,15 @@
             android:textColor="@color/zx_badge_installed_text"
             android:visibility="gone" />
 
-        <!-- Focus ring + inner cyan/purple glow: exactly the icon tile face, faded in by AppAdapter. -->
+        <!-- White focus ring on the tile edge + cyan halo 10dp outside it, faded in by AppAdapter. -->
         <View
             android:id="@+id/focusFrame"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/zx_focus_halo_negative"
+            android:layout_marginTop="@dimen/zx_focus_halo_negative"
+            android:layout_marginEnd="@dimen/zx_focus_halo_negative"
+            android:layout_marginBottom="@dimen/zx_focus_halo_negative"
             android:alpha="0"
             android:background="@drawable/bg_card_focus"
             android:visibility="invisible" />
@@ -70,7 +86,7 @@
         android:id="@+id/appName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="@dimen/zx_card_title_gap"
         android:duplicateParentState="true"
         android:ellipsize="end"
         android:gravity="center"

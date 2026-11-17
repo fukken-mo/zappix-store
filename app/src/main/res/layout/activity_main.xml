@@ -2,8 +2,8 @@
 <!--
   Zappix home + Details on the 960x540dp TV canvas.
   Home vertical budget (card-first premium layout):
-    28 safe + 80 header + 16 + 52 nav + 14 + 30 title + 6 + 270 row = 496dp  (safe bottom = 513dp).
-  Cards: 16 pad + 240 card + 14 pad inside the row; a focused card (x1.03, 2dp lift) ends at ~486dp.
+    28 safe + 72 header + 16 + 52 nav + 14 + 30 title + 2 + 286 row = 500dp  (safe bottom = 513dp).
+  Row: 26 pad + 248 card + 12 pad. A focused tile (x1.08, 4dp lift, 10dp halo) needs ~22dp above it.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -275,7 +275,7 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/zx_row_height"
             android:layout_marginStart="-56dp"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="2dp"
             android:layout_marginEnd="-56dp"
             android:clipChildren="false"
             android:clipToPadding="false">

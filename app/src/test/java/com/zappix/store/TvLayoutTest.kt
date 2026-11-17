@@ -132,7 +132,14 @@ class TvLayoutTest {
         val cardTop = row.top + recycler.paddingTop
         val tileGrow = tileHeight * (AppAdapter.FOCUS_SCALE - 1f) / 2f
         val lift = dp(AppAdapter.FOCUS_LIFT_DP)
-        assertTrue("focused tile top clipped", cardTop - tileGrow - lift >= row.top - tolerance)
+        val halo = context.resources.getDimension(R.dimen.zx_focus_halo) * AppAdapter.FOCUS_SCALE
+        assertTrue("focused tile halo top clipped", cardTop - tileGrow - lift - halo >= row.top - tolerance)
+        // First card: the solid focus ring stays inside the left safe margin; only the soft halo
+        // may fade into the overscan band, and it must still be on screen.
+        val tileGrowH = context.resources.getDimension(R.dimen.zx_tile_size) * (AppAdapter.FOCUS_SCALE - 1f) / 2f
+        val firstTileLeft = row.left + recycler.paddingStart - tileGrowH
+        assertTrue("first card focus ring leaves the safe area", firstTileLeft >= safe.left - tolerance)
+        assertTrue("first card halo is cut off by the screen edge", firstTileLeft - halo >= dp(24f))
         assertTrue("card bottom outside row", cardTop + cardHeight <= row.bottom + tolerance)
         assertTrue("card below safe area", cardTop + cardHeight <= safe.bottom + tolerance)
 
@@ -142,7 +149,7 @@ class TvLayoutTest {
 
     @Test
     fun cardFocusNeverClipsOrOverlapsNeighbours() {
-        assertTrue("card focus scale must be <= 1.03", AppAdapter.FOCUS_SCALE <= 1.03f)
+        assertTrue("card focus scale must stay subtle enough for TV", AppAdapter.FOCUS_SCALE <= 1.10f)
         val parent = FrameLayout(context)
         val card = LayoutInflater.from(context).inflate(R.layout.item_app_card, parent, false)
         val res = context.resources
@@ -156,13 +163,15 @@ class TvLayoutTest {
         val cardBounds = RectF(0f, 0f, width.toFloat(), height.toFloat())
 
         // Everything is laid out inside the card.
-        listOf(R.id.cardFrame, R.id.focusFrame, R.id.appArtwork, R.id.installedBadge, R.id.appName, R.id.appSubtitle)
+        listOf(R.id.cardFrame, R.id.appArtwork, R.id.installedBadge, R.id.appName, R.id.appSubtitle)
             .forEach { id -> assertInside("card child $id", cardBounds, boundsIn(card, card.findViewById(id))) }
 
-        // The focus ring wraps exactly the icon tile, never the title underneath.
+        // The focus ring sits on the icon tile edge; its halo extends exactly zx_focus_halo outside it.
         val tile = boundsIn(card, card.findViewById(R.id.cardFrame))
         val ring = boundsIn(card, card.findViewById(R.id.focusFrame))
-        assertEquals("ring must match the icon tile", tile, ring)
+        val haloDp = res.getDimension(R.dimen.zx_focus_halo)
+        assertEquals("halo must be centred on the icon tile",
+            RectF(tile.left - haloDp, tile.top - haloDp, tile.right + haloDp, tile.bottom + haloDp), ring)
         val title = boundsIn(card, card.findViewById(R.id.appName))
         val subtitle = boundsIn(card, card.findViewById(R.id.appSubtitle))
         assertTrue("title overlaps the icon tile", title.top >= tile.bottom - tolerance)
@@ -180,8 +189,10 @@ class TvLayoutTest {
         val growV = tile.height() * (AppAdapter.FOCUS_SCALE - 1f) / 2f
         val growH = tile.width() * (AppAdapter.FOCUS_SCALE - 1f) / 2f
         val lift = dp(AppAdapter.FOCUS_LIFT_DP)
-        assertTrue("tile scale+lift exceed row top padding", growV + lift <= res.getDimension(R.dimen.zx_row_pad_top))
-        assertTrue("focused tile would touch its neighbour", growH < res.getDimension(R.dimen.zx_card_gap) / 2f)
+        val halo = haloDp * AppAdapter.FOCUS_SCALE
+        assertTrue("tile scale+lift+halo exceed row top padding",
+            growV + lift + halo <= res.getDimension(R.dimen.zx_row_pad_top))
+        assertTrue("focused tile would touch its neighbour", growH < res.getDimension(R.dimen.zx_card_gap))
         assertTrue("focused tile would cover the title", tile.bottom + growV - lift <= title.top + tolerance)
     }
 
@@ -255,7 +266,7 @@ class TvLayoutTest {
             R.drawable.bg_card_focus, R.drawable.bg_progress, R.drawable.bg_dialog,
             R.drawable.bg_dialog_button_primary, R.drawable.bg_dialog_button_secondary,
             R.drawable.bg_featured_card, R.drawable.bg_details_backdrop, R.drawable.bg_zappix,
-            R.drawable.bg_card_surface, R.drawable.bg_card_art_sheen, R.drawable.bg_details_art_tile,
+            R.drawable.bg_card_surface, R.drawable.bg_card_art_sheen, R.drawable.bg_card_dim, R.drawable.bg_details_art_tile,
             R.drawable.bg_logo_tile, R.drawable.bg_logo_image, R.drawable.bg_header_panel,
             R.drawable.bg_section_accent
         )

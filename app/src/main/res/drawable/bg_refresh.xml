@@ -28,7 +28,7 @@
             <item android:bottom="4dp">
                 <shape>
                     <corners android:radius="@dimen/zx_radius_pill" />
-                    <gradient android:angle="315" android:startColor="#1B4B82" android:endColor="#10264A" />
+                    <gradient android:angle="315" android:startColor="#26282F" android:endColor="#141519" />
                     <stroke android:width="1.5dp" android:color="#6B63DFFF" />
                 </shape>
             </item>
