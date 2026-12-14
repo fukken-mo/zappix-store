@@ -1,64 +1,118 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  App card. The focus ring is drawn inside the 168dp frame (the artwork is inset by 4dp), and
-  focus scales the card by at most 1.03, so nothing is ever drawn outside the row's padding.
+  App card = raised icon tile + title below it.
+  Only the icon tile (cardFrame) carries the surface, white focus ring and cyan halo, and only the
+  tile pops forward on focus (x1.08, 4dp lift, see AppAdapter). The halo is drawn 10dp outside the
+  tile; the row's padding and card gap leave room for it. Unfocused artwork is slightly dimmed.
+  The title and price line sit underneath on the page background and only brighten on focus.
+  Height: 188 tile (184 face + 4 baked depth) + 16 + title + 3 + subtitle = 248dp.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="@dimen/zx_card_width"
     android:layout_height="@dimen/zx_card_height"
     android:layout_marginEnd="@dimen/zx_card_gap"
     android:clickable="true"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:focusable="true"
     android:gravity="center_horizontal"
-    android:orientation="vertical"
-    android:padding="@dimen/zx_card_pad">
+    android:orientation="vertical">
 
+    <!-- Icon tile: surface, artwork, badge and focus ring. Mirrors the card's focus state. -->
     <FrameLayout
         android:id="@+id/cardFrame"
-        android:layout_width="@dimen/zx_card_frame"
-        android:layout_height="@dimen/zx_card_frame">
+        android:layout_width="@dimen/zx_tile_size"
+        android:layout_height="@dimen/zx_tile_height"
+        android:background="@drawable/bg_card_surface"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:duplicateParentState="true"
+        android:outlineProvider="none">
 
         <ImageView
             android:id="@+id/appArtwork"
             android:layout_width="@dimen/zx_card_art"
             android:layout_height="@dimen/zx_card_art"
-            android:layout_gravity="center"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="@dimen/zx_card_pad"
             android:background="@drawable/bg_app_placeholder"
             android:importantForAccessibility="no"
             android:outlineProvider="background"
             android:scaleType="centerCrop" />
 
+        <!-- Soft top light + lower vignette so the badge and artwork edge read on bright icons. -->
         <View
-            android:id="@+id/focusFrame"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:alpha="0"
-            android:background="@drawable/bg_card_focus"
-            android:visibility="invisible" />
+            android:layout_width="@dimen/zx_card_art"
+            android:layout_height="@dimen/zx_card_art"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="@dimen/zx_card_pad"
+            android:background="@drawable/bg_card_art_sheen" />
+
+        <!-- Dim over artwork while the card is not focused; faded out by AppAdapter on focus. -->
+        <View
+            android:id="@+id/appDim"
+            android:layout_width="@dimen/zx_card_art"
+            android:layout_height="@dimen/zx_card_art"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="@dimen/zx_card_pad"
+            android:background="@drawable/bg_card_dim" />
 
         <TextView
             android:id="@+id/installedBadge"
             style="@style/ZappixBadge"
             android:layout_gravity="top|end"
-            android:layout_marginTop="10dp"
-            android:layout_marginEnd="10dp"
+            android:layout_marginTop="14dp"
+            android:layout_marginEnd="14dp"
             android:background="@drawable/bg_installed_badge"
             android:text="@string/zx_badge_installed"
             android:textColor="@color/zx_badge_installed_text"
             android:visibility="gone" />
+
+        <!-- White focus ring on the tile edge + cyan halo 10dp outside it, faded in by AppAdapter. -->
+        <View
+            android:id="@+id/focusFrame"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/zx_focus_halo_negative"
+            android:layout_marginTop="@dimen/zx_focus_halo_negative"
+            android:layout_marginEnd="@dimen/zx_focus_halo_negative"
+            android:layout_marginBottom="@dimen/zx_focus_halo_negative"
+            android:alpha="0"
+            android:background="@drawable/bg_card_focus"
+            android:visibility="invisible" />
     </FrameLayout>
 
     <TextView
         android:id="@+id/appName"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/zx_card_name_height"
-        android:alpha="0.8"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/zx_card_title_gap"
+        android:duplicateParentState="true"
         android:ellipsize="end"
         android:gravity="center"
+        android:includeFontPadding="false"
         android:maxLines="1"
         android:paddingStart="4dp"
         android:paddingEnd="4dp"
-        android:textColor="@color/zx_text_primary"
-        android:textSize="14sp"
+        android:shadowColor="#99000814"
+        android:shadowDy="1"
+        android:shadowRadius="3"
+        android:textColor="@color/zx_card_title"
+        android:textSize="@dimen/zx_text_card_name"
         android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/appSubtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:duplicateParentState="true"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:textColor="@color/zx_card_subtitle"
+        android:textSize="@dimen/zx_text_card_sub" />
 </LinearLayout>

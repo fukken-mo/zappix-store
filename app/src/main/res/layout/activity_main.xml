@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Zappix home + Details on the 960x540dp TV canvas.
-  Home vertical budget (worst case, Featured visible):
-    28 safe + 48 header + 14 + 44 nav + 14 + 84 featured + 12 + 24 title + 4 + 232 row = 504dp,
-  leaving the bottom 36dp (>= 27dp overscan) empty.
+  Home vertical budget (card-first premium layout):
+    28 safe + 72 header + 16 + 52 nav + 14 + 30 title + 2 + 286 row = 500dp  (safe bottom = 513dp).
+  Row: 26 pad + 248 card + 12 pad. A focused tile (x1.08, 4dp lift, 10dp halo) needs ~22dp above it.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -27,45 +27,64 @@
             android:id="@+id/header"
             android:layout_width="match_parent"
             android:layout_height="@dimen/zx_header_height"
+            android:background="@drawable/bg_header_panel"
+            android:elevation="6dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingEnd="16dp">
 
             <FrameLayout
                 android:layout_width="@dimen/zx_logo_tile"
                 android:layout_height="@dimen/zx_logo_tile"
                 android:background="@drawable/bg_logo_tile"
-                android:padding="6dp">
+                android:elevation="8dp"
+                android:paddingStart="8dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="10dp">
 
                 <ImageView
+                    android:id="@+id/headerLogo"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:background="@drawable/bg_logo_image"
                     android:contentDescription="@string/zx_brand"
-                    android:scaleType="centerInside"
+                    android:outlineProvider="background"
+                    android:scaleType="centerCrop"
                     android:src="@drawable/zappix_icon" />
             </FrameLayout>
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="16dp"
                 android:orientation="vertical">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
+                    android:letterSpacing="0.01"
                     android:maxLines="1"
                     android:text="@string/zx_brand"
                     android:textColor="@color/zx_text_primary"
                     android:textSize="@dimen/zx_text_brand"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    android:shadowColor="#AA000814"
+                    android:shadowDx="0"
+                    android:shadowDy="2"
+                    android:shadowRadius="6" />
 
                 <TextView
                     style="@style/ZappixText.Caption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/zx_tagline" />
+                    android:layout_marginTop="4dp"
+                    android:letterSpacing="0.02"
+                    android:text="@string/zx_tagline"
+                    android:textColor="@color/zx_text_tagline" />
             </LinearLayout>
 
             <Space
@@ -79,6 +98,7 @@
                 android:layout_height="@dimen/zx_nav_pill_height"
                 android:background="@drawable/bg_refresh"
                 android:clickable="true"
+                android:elevation="6dp"
                 android:drawableStart="@drawable/ic_refresh"
                 android:drawablePadding="@dimen/zx_icon_gap"
                 android:drawableTint="@color/zx_btn_secondary_content"
@@ -86,8 +106,9 @@
                 android:gravity="center_vertical"
                 android:maxLines="1"
                 android:minWidth="140dp"
-                android:paddingStart="14dp"
-                android:paddingEnd="18dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="4dp"
                 android:text="@string/zx_refresh"
                 android:textColor="@color/zx_btn_secondary_content"
                 android:textSize="@dimen/zx_text_control"
@@ -218,10 +239,16 @@
         <!-- Section title + inline status (error never pushes the row down) -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="24dp"
-            android:layout_marginTop="12dp"
+            android:layout_height="30dp"
+            android:layout_marginTop="14dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
+
+            <View
+                android:layout_width="4dp"
+                android:layout_height="22dp"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/bg_section_accent" />
 
             <TextView
                 android:id="@+id/sectionTitle"
@@ -248,7 +275,7 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/zx_row_height"
             android:layout_marginStart="-56dp"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="2dp"
             android:layout_marginEnd="-56dp"
             android:clipChildren="false"
             android:clipToPadding="false">
@@ -295,7 +322,7 @@
         android:id="@+id/detailsOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_details_scrim"
+        android:background="@drawable/bg_details_backdrop"
         android:clickable="true"
         android:descendantFocusability="afterDescendants"
         android:focusable="false"
@@ -317,8 +344,12 @@
                 android:id="@+id/detailArtworkTile"
                 android:layout_width="@dimen/zx_details_art_tile"
                 android:layout_height="@dimen/zx_details_art_tile"
-                android:background="@drawable/bg_logo_tile"
-                android:padding="14dp">
+                android:background="@drawable/bg_details_art_tile"
+                android:elevation="8dp"
+                android:paddingStart="16dp"
+                android:paddingTop="14dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="18dp">
 
                 <ImageView
                     android:id="@+id/detailArtworkFull"
@@ -350,6 +381,10 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:shadowColor="#AA000814"
+                    android:shadowDy="2"
+                    android:shadowRadius="6"
                     android:maxLines="1"
                     android:textColor="@color/zx_text_primary"
                     android:textSize="@dimen/zx_text_details_title"
@@ -461,8 +496,9 @@
                         style="@style/ZappixText.Caption"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:textColor="@color/zx_text_secondary" />
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/zx_text_primary"
+                        android:textSize="15sp" />
                 </LinearLayout>
 
                 <LinearLayout

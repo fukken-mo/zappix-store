@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Zappix design system: one cyan / blue / purple brand ramp on deep navy surfaces. -->
+<!-- Zappix design system: one cyan / blue / purple brand ramp on near-black surfaces. -->
 <resources>
     <!-- Background -->
-    <color name="zx_bg_top">#071326</color>
-    <color name="zx_bg_mid">#050914</color>
-    <color name="zx_bg_bottom">#02040A</color>
-    <color name="zx_scrim">#F703060C</color>
+    <color name="zx_bg_top">#0B0D12</color>
+    <color name="zx_bg_mid">#050608</color>
+    <color name="zx_bg_bottom">#000000</color>
 
     <!-- Surfaces -->
-    <color name="zx_surface">#0D1624</color>
-    <color name="zx_surface_raised">#122033</color>
-    <color name="zx_stroke">#22344A</color>
-    <color name="zx_stroke_strong">#2E4A66</color>
+    <color name="zx_surface">#14171D</color>
+    <color name="zx_stroke">#2B313D</color>
+    <color name="zx_stroke_strong">#3D4656</color>
 
     <!-- Brand ramp -->
     <color name="zx_cyan">#18C8FF</color>
@@ -21,20 +19,21 @@
 
     <!-- Focus (the one focus language: brand gradient fill + light ring) -->
     <color name="zx_focus_ring">#EAFBFF</color>
-    <color name="zx_selected_fill">#12284A</color>
+    <color name="zx_selected_fill">#101C30</color>
     <color name="zx_selected_stroke">#2F8FE8</color>
 
     <!-- Text -->
     <color name="zx_text_primary">#F4F8FF</color>
-    <color name="zx_text_secondary">#B4C1D3</color>
-    <color name="zx_text_muted">#7E8CA3</color>
+    <color name="zx_text_secondary">#B8C0CC</color>
+    <color name="zx_text_muted">#8A93A3</color>
+    <color name="zx_text_tagline">#A3ADBD</color>
     <color name="zx_text_error">#FF8A9A</color>
 
     <!-- Destructive -->
     <color name="zx_danger">#FF4D6A</color>
     <color name="zx_danger_deep">#C2243F</color>
-    <color name="zx_danger_surface">#2A0F18</color>
-    <color name="zx_danger_stroke">#7A2638</color>
+    <color name="zx_danger_surface">#2E0E19</color>
+    <color name="zx_danger_stroke">#9A3048</color>
     <color name="zx_danger_text">#FF9AAB</color>
 
     <!-- Status badges -->

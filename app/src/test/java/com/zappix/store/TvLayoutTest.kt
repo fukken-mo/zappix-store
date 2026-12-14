@@ -92,9 +92,6 @@ class TvLayoutTest {
         }
         root.findViewById<TextView>(R.id.updatesTab).text = "Updates · 99"
         root.findViewById<TextView>(R.id.refreshButton).text = "Refreshing…"
-        root.findViewById<View>(R.id.featuredCard).visibility = View.VISIBLE
-        root.findViewById<TextView>(R.id.featuredName).text = "A Very Long Featured Application Name That Keeps Going"
-        root.findViewById<TextView>(R.id.featuredDescription).text = "A long featured description ".repeat(8)
         root.findViewById<TextView>(R.id.sectionTitle).text = "Subscription Apps"
         root.findViewById<TextView>(R.id.errorText).apply {
             visibility = View.VISIBLE
@@ -112,26 +109,39 @@ class TvLayoutTest {
             "adult" to R.id.adultTab,
             "tools" to R.id.toolsTab,
             "updates" to R.id.updatesTab,
-            "featured" to R.id.featuredCard,
             "sectionTitle" to R.id.sectionTitle,
             "errorText" to R.id.errorText
         )
         ids.forEach { (name, id) -> assertInside(name, safe, boundsIn(root, root.findViewById(id))) }
 
+        // The row intentionally runs edge to edge horizontally; vertically it must stay inside the safe area.
+        val rowBounds = boundsIn(root, root.findViewById(R.id.rowContainer))
+        assertTrue("row top above safe area", rowBounds.top >= safe.top - tolerance)
+        assertTrue("row bottom below safe area", rowBounds.bottom <= safe.bottom + tolerance)
+
         val pills = listOf(R.id.freeTab, R.id.subscriptionTab, R.id.adultTab, R.id.toolsTab, R.id.updatesTab)
             .map { boundsIn(root, root.findViewById(it)) }
         assertNoOverlap("nav pills", pills)
 
-        // A focused card (scaled and lifted) must stay inside the row and above the bottom safe edge.
+        // A focused icon tile (scaled and lifted) must stay inside the row; the whole card must end
+        // above the bottom safe edge.
         val row = boundsIn(root, root.findViewById(R.id.rowContainer))
         val recycler = root.findViewById<View>(R.id.appsRecycler)
         val cardHeight = context.resources.getDimension(R.dimen.zx_card_height)
+        val tileHeight = context.resources.getDimension(R.dimen.zx_tile_height)
         val cardTop = row.top + recycler.paddingTop
-        val grow = cardHeight * (AppAdapter.FOCUS_SCALE - 1f) / 2f
+        val tileGrow = tileHeight * (AppAdapter.FOCUS_SCALE - 1f) / 2f
         val lift = dp(AppAdapter.FOCUS_LIFT_DP)
-        assertTrue("focused card top clipped", cardTop - grow - lift >= row.top - tolerance)
-        assertTrue("focused card bottom outside row", cardTop + cardHeight + grow <= row.bottom + tolerance)
-        assertTrue("focused card below safe area", cardTop + cardHeight + grow <= safe.bottom + tolerance)
+        val halo = context.resources.getDimension(R.dimen.zx_focus_halo) * AppAdapter.FOCUS_SCALE
+        assertTrue("focused tile halo top clipped", cardTop - tileGrow - lift - halo >= row.top - tolerance)
+        // First card: the solid focus ring stays inside the left safe margin; only the soft halo
+        // may fade into the overscan band, and it must still be on screen.
+        val tileGrowH = context.resources.getDimension(R.dimen.zx_tile_size) * (AppAdapter.FOCUS_SCALE - 1f) / 2f
+        val firstTileLeft = row.left + recycler.paddingStart - tileGrowH
+        assertTrue("first card focus ring leaves the safe area", firstTileLeft >= safe.left - tolerance)
+        assertTrue("first card halo is cut off by the screen edge", firstTileLeft - halo >= dp(24f))
+        assertTrue("card bottom outside row", cardTop + cardHeight <= row.bottom + tolerance)
+        assertTrue("card below safe area", cardTop + cardHeight <= safe.bottom + tolerance)
 
         // First card starts on the same safe edge as the tabs.
         assertEquals(pills.first().left, row.left + recycler.paddingStart, 1f)
@@ -139,7 +149,7 @@ class TvLayoutTest {
 
     @Test
     fun cardFocusNeverClipsOrOverlapsNeighbours() {
-        assertTrue("card focus scale must be <= 1.03", AppAdapter.FOCUS_SCALE <= 1.03f)
+        assertTrue("card focus scale must stay subtle enough for TV", AppAdapter.FOCUS_SCALE <= 1.10f)
         val parent = FrameLayout(context)
         val card = LayoutInflater.from(context).inflate(R.layout.item_app_card, parent, false)
         val res = context.resources
@@ -152,17 +162,38 @@ class TvLayoutTest {
         card.layout(0, 0, width, height)
         val cardBounds = RectF(0f, 0f, width.toFloat(), height.toFloat())
 
-        // Focus ring, artwork, badge and name are all drawn inside the card itself.
-        listOf(R.id.focusFrame, R.id.appArtwork, R.id.installedBadge, R.id.appName).forEach { id ->
-            assertInside("card child $id", cardBounds, boundsIn(card, card.findViewById(id)))
-        }
+        // Everything is laid out inside the card.
+        listOf(R.id.cardFrame, R.id.appArtwork, R.id.installedBadge, R.id.appName, R.id.appSubtitle)
+            .forEach { id -> assertInside("card child $id", cardBounds, boundsIn(card, card.findViewById(id))) }
 
-        val growV = height * (AppAdapter.FOCUS_SCALE - 1f) / 2f
-        val growH = width * (AppAdapter.FOCUS_SCALE - 1f) / 2f
-        assertTrue("scale+lift exceed row top padding",
-            growV + dp(AppAdapter.FOCUS_LIFT_DP) <= res.getDimension(R.dimen.zx_row_pad_top))
-        assertTrue("scale exceeds row bottom padding", growV <= res.getDimension(R.dimen.zx_row_pad_bottom))
-        assertTrue("focused card would touch its neighbour", growH < res.getDimension(R.dimen.zx_card_gap))
+        // The focus ring sits on the icon tile edge; its halo extends exactly zx_focus_halo outside it.
+        val tile = boundsIn(card, card.findViewById(R.id.cardFrame))
+        val ring = boundsIn(card, card.findViewById(R.id.focusFrame))
+        val haloDp = res.getDimension(R.dimen.zx_focus_halo)
+        assertEquals("halo must be centred on the icon tile",
+            RectF(tile.left - haloDp, tile.top - haloDp, tile.right + haloDp, tile.bottom + haloDp), ring)
+        val title = boundsIn(card, card.findViewById(R.id.appName))
+        val subtitle = boundsIn(card, card.findViewById(R.id.appSubtitle))
+        assertTrue("title overlaps the icon tile", title.top >= tile.bottom - tolerance)
+        assertTrue("subtitle overlaps the title", subtitle.top >= title.bottom - tolerance)
+        assertEquals("title not centred under the tile", tile.centerX(), title.centerX(), 1f)
+        // Artwork and badge sit on the tile face, above its baked depth shadow.
+        val face = RectF(tile.left, tile.top, tile.right, tile.bottom - res.getDimension(R.dimen.zx_card_depth))
+        assertInside("artwork on tile face", face, boundsIn(card, card.findViewById(R.id.appArtwork)))
+        // Installed/Update badge must draw above the artwork (a higher Z would hide it).
+        val badge = card.findViewById<View>(R.id.installedBadge)
+        val artwork = card.findViewById<View>(R.id.appArtwork)
+        assertTrue("badge is hidden under the artwork", badge.z >= artwork.z)
+
+        // Only the tile scales/lifts: it must clear the row padding, its neighbours and the title.
+        val growV = tile.height() * (AppAdapter.FOCUS_SCALE - 1f) / 2f
+        val growH = tile.width() * (AppAdapter.FOCUS_SCALE - 1f) / 2f
+        val lift = dp(AppAdapter.FOCUS_LIFT_DP)
+        val halo = haloDp * AppAdapter.FOCUS_SCALE
+        assertTrue("tile scale+lift+halo exceed row top padding",
+            growV + lift + halo <= res.getDimension(R.dimen.zx_row_pad_top))
+        assertTrue("focused tile would touch its neighbour", growH < res.getDimension(R.dimen.zx_card_gap))
+        assertTrue("focused tile would cover the title", tile.bottom + growV - lift <= title.top + tolerance)
     }
 
     @Test
@@ -234,7 +265,10 @@ class TvLayoutTest {
             R.drawable.bg_btn_primary, R.drawable.bg_btn_secondary, R.drawable.bg_btn_destructive,
             R.drawable.bg_card_focus, R.drawable.bg_progress, R.drawable.bg_dialog,
             R.drawable.bg_dialog_button_primary, R.drawable.bg_dialog_button_secondary,
-            R.drawable.bg_featured_card, R.drawable.bg_details_scrim, R.drawable.bg_zappix
+            R.drawable.bg_featured_card, R.drawable.bg_details_backdrop, R.drawable.bg_zappix,
+            R.drawable.bg_card_surface, R.drawable.bg_card_art_sheen, R.drawable.bg_card_dim, R.drawable.bg_details_art_tile,
+            R.drawable.bg_logo_tile, R.drawable.bg_logo_image, R.drawable.bg_header_panel,
+            R.drawable.bg_section_accent
         )
         drawables.forEach { id ->
             val drawable = ContextCompat.getDrawable(context, id)

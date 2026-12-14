@@ -1,16 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Card focus ring: cyan outer + light inner ring, drawn entirely inside the card frame. -->
+<!--
+  Icon-tile focus. This view is 10dp larger than the tile on every side (zx_focus_halo):
+  a cyan halo fades outward from the tile edge, then a solid white ring sits exactly on the
+  tile edge with a thin cyan line inside it. Bottom insets include the tile's 4dp baked depth.
+-->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape>
-            <corners android:radius="22dp" />
-            <stroke android:width="3dp" android:color="@color/zx_cyan" />
-        </shape>
+    <item android:bottom="4dp">
+        <shape><corners android:radius="32dp" /><stroke android:width="3dp" android:color="#1418C8FF" /></shape>
     </item>
-    <item android:left="2.5dp" android:top="2.5dp" android:right="2.5dp" android:bottom="2.5dp">
-        <shape>
-            <corners android:radius="19.5dp" />
-            <stroke android:width="1.5dp" android:color="@color/zx_focus_ring" />
-        </shape>
+    <item android:left="2.5dp" android:top="2.5dp" android:right="2.5dp" android:bottom="6.5dp">
+        <shape><corners android:radius="29.5dp" /><stroke android:width="3dp" android:color="#2B18C8FF" /></shape>
+    </item>
+    <item android:left="5dp" android:top="5dp" android:right="5dp" android:bottom="9dp">
+        <shape><corners android:radius="27dp" /><stroke android:width="3dp" android:color="#5218C8FF" /></shape>
+    </item>
+    <item android:left="7.5dp" android:top="7.5dp" android:right="7.5dp" android:bottom="11.5dp">
+        <shape><corners android:radius="24.5dp" /><stroke android:width="3dp" android:color="#9918C8FF" /></shape>
+    </item>
+    <item android:left="10dp" android:top="10dp" android:right="10dp" android:bottom="14dp">
+        <shape><corners android:radius="22dp" /><stroke android:width="3.5dp" android:color="#FFFFFFFF" /></shape>
+    </item>
+    <item android:left="13.5dp" android:top="13.5dp" android:right="13.5dp" android:bottom="17.5dp">
+        <shape><corners android:radius="18.5dp" /><stroke android:width="1.5dp" android:color="@color/zx_cyan" /></shape>
     </item>
 </layer-list>

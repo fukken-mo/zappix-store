@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Details backdrop: near-black with a soft cyan pool of light behind the artwork. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="#E6000000" /></shape></item>
+    <item android:gravity="center_vertical|left" android:width="520dp" android:height="460dp">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="250dp" android:startColor="#2218C8FF" android:endColor="#0018C8FF" />
+        </shape>
+    </item>
+</layer-list>
